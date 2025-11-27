@@ -847,10 +847,23 @@ export class DefaultMessageService implements IMessageService {
       runtime.logger.debug({ parsedXml }, '[MessageService] *** Parsed Response Content ***');
 
       if (parsedXml) {
+        const normalizedActions = (() => {
+          if (Array.isArray(parsedXml.actions)) {
+            return parsedXml.actions;
+          }
+          if (typeof parsedXml.actions === 'string') {
+            return parsedXml.actions
+              .split(',')
+              .map((action) => action.trim())
+              .filter((action) => action.length > 0);
+          }
+          return [];
+        })();
+
         responseContent = {
           ...parsedXml,
           thought: parsedXml.thought || '',
-          actions: parsedXml.actions || ['IGNORE'],
+          actions: normalizedActions.length > 0 ? normalizedActions : ['IGNORE'],
           providers: parsedXml.providers || [],
           text: parsedXml.text || '',
           simple: parsedXml.simple || false,
